@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>GrowBee – Belajar Menggambar TK</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="firebase.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     AUTH GATE — muncul pertama kali
+     Setelah daftar/login, langsung ke landing
+══════════════════════════════════════════ -->
+<!-- ══════════════════════════════════════════
+     WELCOME POPUP — seperti Education.com
+══════════════════════════════════════════ -->
+<div id="welcomePopup">
+  <div class="welcome-card">
+    <div class="welcome-top">
+      <div class="welcome-char-l">🎨</div>
+      <div style="position:relative;z-index:2;">
+        <div style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.15);">Selamat Datang! 👋</div>
+      </div>
+      <div class="welcome-char-r">✏️</div>
+    </div>
+    <div class="welcome-title">GrowBee</div>
+    <div class="welcome-sub" id="welcomeSub">Platform belajar menggambar interaktif untuk anak TK. Seru, aman, dan gratis! 🌈</div>
+    <div class="welcome-divider"><span>Untuk TK & Pra-Sekolah</span></div>
+    <div class="welcome-btns">
+      <button class="welcome-btn-main" id="welcomeMainBtn" onclick="showAuthGate()">🔑 Masuk / Daftar Akun</button>
+      <button class="welcome-btn-ghost" id="welcomeGhostBtn" onclick="exploreFirst()">👀 Lihat Dulu</button>
+    </div>
+  </div>
+</div>
+
+<div id="authGate" class="gone">
+  <div class="auth-wrap">
+    <!-- Tombol kembali -->
+    <button onclick="closeAuthGate()" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff;font-weight:700;font-size:13px;padding:8px 18px;border-radius:50px;cursor:pointer;font-family:'Nunito',sans-serif;margin-bottom:16px;backdrop-filter:blur(8px);transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+      ← Lihat Beranda Dulu
+    </button>
+
+    <div class="auth-card">
+      <!-- Logo -->
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><img src="GrowBee.png" alt="GrowBee" style="width:100%;height:100%;object-fit:contain;border-radius:14px;"></div>
+
+        <div class="auth-logo-sub">Platform Belajar Menggambar TK</div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabMasuk" onclick="switchAuthTab('masuk')">🔑 Masuk</button>
+        <button class="auth-tab" id="tabDaftar" onclick="switchAuthTab('daftar')">📝 Daftar Baru</button>
+      </div>
+
+      <!-- ── Form Masuk ── -->
+      <div id="formMasuk">
+        <div class="auth-field">
+          <label>Email Orang Tua</label>
+          <input type="email" id="loginEmail" placeholder="email@contoh.com" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Password kamu" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="auth-err" id="loginErr"></div>
+        <button class="auth-btn" onclick="doLogin()">
+          🔑 Masuk ke GrowBee
+        </button>
+        <div style="text-align:center;margin-top:12px;font-size:12px;color:#94A3B8;font-weight:600;">
+          Belum punya akun? <a onclick="switchAuthTab('daftar')" style="color:#3B82F6;font-weight:800;cursor:pointer;">Daftar gratis</a>
+        </div>
+      </div>
+
+      <!-- ── Form Daftar ── -->
+      <div id="formDaftar" style="display:none;">
+        <div class="auth-field">
+          <label>Nama Orang Tua</label>
+          <input type="text" id="regNama" placeholder="Contoh: Budi Santoso" maxlength="40">
+        </div>
+        <div class="auth-field">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="email@contoh.com" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label>Password <span style="color:#EF4444;">*catat baik-baik untuk masuk portal!</span></label>
+          <input type="password" id="regPass" placeholder="Minimal 4 karakter" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="auth-field">
+          <label>Nama Anak Pertama <span style="color:#94A3B8;font-weight:600;">(opsional)</span></label>
+          <input type="text" id="regAnak" placeholder="Contoh: Dino" maxlength="20">
+        </div>
+        <div class="auth-err" id="regErr"></div>
+        <button class="auth-btn" onclick="doRegister()">
+          🚀 Buat Akun & Masuk
+        </button>
+        <div class="auth-info">
+          <div class="auth-info-title">ℹ️ Cara kerja GrowBee:</div>
+          <p>1️⃣ Daftar sekali dengan email + password<br>
+             2️⃣ Login berikutnya cukup <strong>masukkan password saja</strong><br>
+             3️⃣ Anak bisa langsung belajar setelah orang tua login<br>
+             4️⃣ Pantau progres anak di <strong>Portal Orang Tua</strong></p>
+        </div>
+        <div style="text-align:center;margin-top:12px;font-size:12px;color:#94A3B8;font-weight:600;">
+          Sudah punya akun? <a onclick="switchAuthTab('masuk')" style="color:#3B82F6;font-weight:800;cursor:pointer;">Masuk di sini</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PIN MODAL — masuk portal orang tua
+══════════════════════════════════════════ -->
+<div id="pinOverlay">
+  <div class="pin-modal">
+    <div style="font-size:44px;margin-bottom:8px;">🔒</div>
+    <div class="pin-title" id="pinModalTitle">Portal Orang Tua</div>
+    <div class="pin-sub" id="pinModalSub">Masukkan password kamu</div>
+    <div class="pin-inp-wrap">
+      <input type="password" id="pinInput" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')pinOk()">
+      <span class="pin-eye" id="pinEye" onclick="togglePinEye()">👁️</span>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+    <button class="pin-btn-ok" onclick="pinOk()">🔓 Buka Portal</button>
+    <button class="pin-btn-cancel" onclick="closePinModal()">Batal</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHILD LOGIN MODAL
+══════════════════════════════════════════ -->
+<div id="childLoginOverlay">
+  <div class="child-login-modal">
+    <div style="position:absolute;top:-20px;left:16px;font-size:46px;animation:floatY 3s ease-in-out infinite;">🎨</div>
+    <div style="position:absolute;top:-22px;right:12px;font-size:42px;animation:floatYR 3.5s ease-in-out infinite;">✏️</div>
+    <h2 class="cl-title">Halo! Siapa kamu?</h2>
+    <p class="cl-sub">Pilih avatarmu &amp; tulis namamu ya! 🌈</p>
+    <div id="clSaved" class="cl-saved" style="display:none;">
+      <div class="cl-saved-label">Pernah main sebelumnya 👇</div>
+      <div class="cl-saved-chips" id="clChips"></div>
+      <div style="font-size:11px;color:#CBD5E1;font-weight:600;margin-top:8px;margin-bottom:4px;">— atau pilih baru —</div>
+    </div>
+    <div class="cl-avatars">
+      <div class="cl-av sel" onclick="clPickAv(this,'🐻')"><span>🐻</span><span class="lbl">Beruang</span></div>
+      <div class="cl-av" onclick="clPickAv(this,'🐱')"><span>🐱</span><span class="lbl">Kucing</span></div>
+      <div class="cl-av" onclick="clPickAv(this,'🐸')"><span>🐸</span><span class="lbl">Katak</span></div>
+      <div class="cl-av" onclick="clPickAv(this,'🦊')"><span>🦊</span><span class="lbl">Rubah</span></div>
+      <div class="cl-av" onclick="clPickAv(this,'🐧')"><span>🐧</span><span class="lbl">Pinguin</span></div>
+      <div class="cl-av" onclick="clPickAv(this,'🐯')"><span>🐯</span><span class="lbl">Harimau</span></div>
+    </div>
+    <input class="cl-name-input" id="clName" type="text" placeholder="Tulis namamu di sini..." maxlength="20" oninput="clUpdateBtn()">
+    <button class="cl-btn-start" onclick="doChildLogin()">
+      <span id="clBtnAv">🐻</span><span id="clBtnTxt">Ayo Mulai Menggambar!</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PORTAL ORANG TUA — DASHBOARD FULL
+══════════════════════════════════════════ -->
+<div id="parentPortal" style="display:none;position:fixed;inset:0;z-index:9999;background:#F0F4F8;font-family:'Nunito',sans-serif;flex-direction:row;">
+
+  <!-- ── SIDEBAR PORTAL ── -->
+  <div id="ppSidebar" style="width:260px;min-width:260px;background:linear-gradient(180deg,#1E293B 0%,#0F172A 100%);height:100vh;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;">
+
+    <!-- Logo -->
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;">
+      <div style="width:40px;height:40px;background:linear-gradient(135deg,#F59E0B,#D97706);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">👨‍👩‍👧</div>
+      <div>
+        <div style="font-family:'Fredoka One',sans-serif;font-size:17px;color:#fff;">Portal Orang Tua</div>
+        <div style="font-size:11px;color:#64748B;font-weight:600;" id="ppParentEmail">GrowBee</div>
+      </div>
+    </div>
+
+    <!-- Parent info -->
+    <div style="padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#EC4899);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">👤</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:800;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="ppParentName">—</div>
+        <div style="font-size:11px;color:#475569;font-weight:600;">Orang Tua Terdaftar</div>
+      </div>
+    </div>
+
+    <!-- Nav menu -->
+    <nav style="flex:1;padding:14px 12px;overflow-y:auto;">
+      <div style="font-size:10px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:1px;padding:4px 10px 8px;">Menu</div>
+      <a onclick="ppShowPage('overview')" id="ppNav-overview" class="pp-nav-item pp-nav-active" style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;text-decoration:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(99,102,241,.2));border:1px solid rgba(59,130,246,.3);margin-bottom:3px;font-weight:700;font-size:13px;transition:all .2s;">
+        <span style="font-size:18px;">📊</span> Overview
+      </a>
+      <a onclick="ppShowPage('children')" id="ppNav-children" class="pp-nav-item" style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;text-decoration:none;cursor:pointer;color:#94A3B8;margin-bottom:3px;font-weight:700;font-size:13px;transition:all .2s;">
+        <span style="font-size:18px;">👶</span> Daftar Anak
+      </a>
+      <a onclick="ppShowPage('progress')" id="ppNav-progress" class="pp-nav-item" style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;text-decoration:none;cursor:pointer;color:#94A3B8;margin-bottom:3px;font-weight:700;font-size:13px;transition:all .2s;">
+        <span style="font-size:18px;">📈</span> Progres Belajar
+      </a>
+      <a onclick="ppShowPage('history')" id="ppNav-history" class="pp-nav-item" style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;text-decoration:none;cursor:pointer;color:#94A3B8;margin-bottom:3px;font-weight:700;font-size:13px;transition:all .2s;">
+        <span style="font-size:18px;">📋</span> Riwayat Latihan
+      </a>
+      <a onclick="ppShowPage('achievements')" id="ppNav-achievements" class="pp-nav-item" style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;text-decoration:none;cursor:pointer;color:#94A3B8;margin-bottom:3px;font-weight:700;font-size:13px;transition:all .2s;">
+        <span style="font-size:18px;">🏆</span> Pencapaian
+      </a>
+    </nav>
+
+    <!-- Footer sidebar -->
+    <div style="padding:12px 12px 16px;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:8px;">
+      <button onclick="closeParentPortal()" style="width:100%;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94A3B8;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.12)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.06)';this.style.color='#94A3B8'">
+        ← Keluar Portal
+      </button>
+      <button onclick="doLogout()" style="width:100%;padding:10px;border-radius:12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#F87171;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;" onmouseover="this.style.background='rgba(239,68,68,.22)';this.style.color='#FCA5A5'" onmouseout="this.style.background='rgba(239,68,68,.12)';this.style.color='#F87171'">
+        🚪 Log Out
+      </button>
+    </div>
+  </div>
+
+  <!-- ── MAIN CONTENT PORTAL ── -->
+  <div style="flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column;min-width:0;">
+
+    <!-- Topbar -->
+    <div style="background:#fff;border-bottom:1px solid #E2E8F0;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 1px 8px rgba(0,0,0,.05);position:sticky;top:0;z-index:4;">
+      <div>
+        <div style="font-family:'Fredoka One',sans-serif;font-size:20px;color:#1E293B;" id="ppPageTitle">📊 Overview</div>
+        <div style="font-size:12px;color:#94A3B8;font-weight:600;" id="ppPageSub">Ringkasan aktivitas belajar anak</div>
+      </div>
+      <!-- Pilih anak dropdown -->
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:12px;font-weight:700;color:#64748B;">Anak aktif:</div>
+        <div id="ppChildSelector" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        <button onclick="ppOpenAddChild()" style="width:36px;height:36px;border-radius:50%;border:2px dashed #CBD5E1;background:transparent;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#94A3B8;transition:all .2s;" title="Tambah anak" onmouseover="this.style.borderColor='#3B82F6';this.style.color='#3B82F6'" onmouseout="this.style.borderColor='#CBD5E1';this.style.color='#94A3B8'">＋</button>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: OVERVIEW ════ -->
+    <div id="ppPage-overview" style="padding:28px;display:block;">
+
+      <!-- Welcome banner -->
+      <div style="background:linear-gradient(135deg,#1E293B,#334155);border-radius:24px;padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden;">
+        <div style="position:absolute;right:20px;top:-10px;font-size:100px;opacity:.08;">🎨</div>
+        <div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:24px;color:#fff;margin-bottom:4px;">Halo, <span id="ppWelcomeName" style="color:#FCD34D;">Orang Tua</span>! 👋</div>
+          <div style="font-size:14px;color:#94A3B8;font-weight:600;">Pantau perkembangan si kecil di sini</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <div style="background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 20px;text-align:center;">
+            <div style="font-family:'Fredoka One',sans-serif;font-size:26px;color:#FCD34D;" id="ovTotalStars">0</div>
+            <div style="font-size:11px;color:#94A3B8;font-weight:700;">⭐ Total Bintang</div>
+          </div>
+          <div style="background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 20px;text-align:center;">
+            <div style="font-family:'Fredoka One',sans-serif;font-size:26px;color:#34D399;" id="ovTotalLatihan">0</div>
+            <div style="font-size:11px;color:#94A3B8;font-weight:700;">✏️ Latihan</div>
+          </div>
+          <div style="background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 20px;text-align:center;">
+            <div style="font-family:'Fredoka One',sans-serif;font-size:26px;color:#60A5FA;" id="ovAkurasi">0%</div>
+            <div style="font-size:11px;color:#94A3B8;font-weight:700;">🎯 Akurasi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;">
+        <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-left:4px solid #3B82F6;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:800;color:#64748B;">Total Bintang</div>
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;">⭐</div>
+          </div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#1D4ED8;" id="ppStat1">0</div>
+          <div style="font-size:11px;color:#94A3B8;font-weight:600;margin-top:4px;" id="ppStatTrend1">Dari semua mode belajar</div>
+        </div>
+        <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-left:4px solid #10B981;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:800;color:#64748B;">Latihan Selesai</div>
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;">✏️</div>
+          </div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#059669;" id="ppStat2">0</div>
+          <div style="font-size:11px;color:#94A3B8;font-weight:600;margin-top:4px;" id="ppStatTrend2">Total sesi mengerjakan</div>
+        </div>
+        <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-left:4px solid #F59E0B;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:800;color:#64748B;">Akurasi Rata-rata</div>
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;">🎯</div>
+          </div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#D97706;" id="ppStat3">0%</div>
+          <div style="font-size:11px;color:#94A3B8;font-weight:600;margin-top:4px;">Ketepatan menggambar</div>
+        </div>
+        <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-left:4px solid #8B5CF6;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:800;color:#64748B;">Bintang 3 Diraih</div>
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;">🏆</div>
+          </div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#7C3AED;" id="ppStat4">0</div>
+          <div style="font-size:11px;color:#94A3B8;font-weight:600;margin-top:4px;">Latihan sempurna</div>
+        </div>
+        <!-- STREAK CARD PORTAL -->
+        <div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(255,100,0,.12);border-left:4px solid #FF6B00;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:800;color:#92400E;">Streak Harian</div>
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;">🔥</div>
+          </div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#FF4500;" id="ppStatStreak">0</div>
+          <div style="font-size:11px;color:#92400E;font-weight:700;margin-top:4px;" id="ppStatStreakPet">🥚 Telur Misterius</div>
+        </div>
+      </div>
+
+      <!-- 2 kolom bawah: progress bar + aktivitas terbaru -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <!-- Progress per mode -->
+        <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+          <div style="font-family:'Fredoka One',sans-serif;font-size:17px;color:#1E293B;margin-bottom:18px;">📊 Progres per Mode</div>
+          <div id="ppModeProgress" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+        <!-- Aktivitas terbaru -->
+        <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="font-family:'Fredoka One',sans-serif;font-size:17px;color:#1E293B;">🕐 Aktivitas Terbaru</div>
+            <button onclick="ppShowPage('history')" style="font-size:12px;font-weight:700;color:#3B82F6;background:none;border:none;cursor:pointer;padding:0;">Lihat semua →</button>
+          </div>
+          <div id="ppRecentActivity" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="ppNoActivity" style="text-align:center;padding:24px;color:#94A3B8;display:none;">
+            <div style="font-size:32px;margin-bottom:8px;">📭</div>
+            <div style="font-weight:700;font-size:13px;">Belum ada aktivitas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: CHILDREN ════ -->
+    <div id="ppPage-children" style="padding:28px;display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:20px;color:#1E293B;">👶 Daftar Anak</div>
+          <div style="font-size:13px;color:#94A3B8;font-weight:600;margin-top:2px;">Kelola profil anak yang terdaftar</div>
+        </div>
+        <button onclick="ppOpenAddChild()" style="display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:50px;border:none;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 14px rgba(59,130,246,.35);">＋ Tambah Anak</button>
+      </div>
+
+      <!-- Add child form (hidden) -->
+      <div id="addChildModal" style="display:none;background:#fff;border-radius:20px;padding:22px 24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:2px solid #3B82F6;">
+        <div style="font-family:'Fredoka One',sans-serif;font-size:16px;color:#1E293B;margin-bottom:14px;">➕ Tambah Anak Baru</div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;">
+            <label style="font-size:12px;font-weight:800;color:#475569;display:block;margin-bottom:5px;">Nama Anak</label>
+            <input id="newChildName" type="text" placeholder="Contoh: Dino" maxlength="20" style="width:100%;border:2px solid #E2E8F0;border-radius:12px;padding:11px 14px;font-size:14px;font-family:'Nunito',sans-serif;outline:none;" onfocus="this.style.borderColor='#3B82F6'" onblur="this.style.borderColor='#E2E8F0'">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:800;color:#475569;display:block;margin-bottom:5px;">Avatar</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="addChildAvPick" style="font-size:28px;cursor:pointer;transition:transform .2s;" onclick="cycleAddAvatar()" title="Klik untuk ganti">🐻</span>
+              <span style="font-size:11px;color:#94A3B8;">← klik ganti</span>
+            </div>
+          </div>
+          <button onclick="doAddChild()" style="padding:11px 22px;border-radius:50px;border:none;background:#3B82F6;color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif;">Simpan</button>
+          <button onclick="document.getElementById('addChildModal').style.display='none'" style="padding:11px 18px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif;">Batal</button>
+        </div>
+      </div>
+
+      <!-- Children cards grid -->
+      <div id="ppChildrenGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;"></div>
+      <div id="ppNoChildren" style="text-align:center;padding:60px;color:#94A3B8;background:#fff;border-radius:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:none;">
+        <div style="font-size:48px;margin-bottom:12px;">👶</div>
+        <div style="font-weight:800;font-size:16px;margin-bottom:6px;">Belum ada anak terdaftar</div>
+        <div style="font-size:13px;">Klik tombol "＋ Tambah Anak" untuk mulai memantau!</div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: PROGRESS ════ -->
+    <div id="ppPage-progress" style="padding:28px;display:none;">
+      <div style="margin-bottom:20px;">
+        <div style="font-family:'Fredoka One',sans-serif;font-size:20px;color:#1E293B;">📈 Progres Belajar</div>
+        <div style="font-size:13px;color:#94A3B8;font-weight:600;margin-top:2px;">Detail kemajuan per mode belajar</div>
+      </div>
+      <!-- Mode progress cards -->
+      <div id="ppProgressCards" style="display:flex;flex-direction:column;gap:16px;"></div>
+    </div>
+
+    <!-- ════ PAGE: HISTORY ════ -->
+    <div id="ppPage-history" style="padding:28px;display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-family:'Fredoka One',sans-serif;font-size:20px;color:#1E293B;">📋 Riwayat Latihan</div>
+          <div style="font-size:13px;color:#94A3B8;font-weight:600;margin-top:2px;">Semua sesi belajar si kecil</div>
+        </div>
+        <button onclick="clearHistory()" style="padding:9px 18px;border-radius:50px;border:1.5px solid #FECACA;background:#FFF5F5;color:#EF4444;font-weight:800;font-size:13px;cursor:pointer;font-family:'Nunito',sans-serif;">🗑 Hapus Semua Riwayat</button>
+      </div>
+      <!-- Filter -->
+      <div style="background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="ppFilterHistory('all')" id="ppFlt-all" style="padding:7px 16px;border-radius:50px;border:none;background:#1E293B;color:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">Semua</button>
+        <button onclick="ppFilterHistory('huruf')" id="ppFlt-huruf" style="padding:7px 16px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">🔤 Huruf</button>
+        <button onclick="ppFilterHistory('angka')" id="ppFlt-angka" style="padding:7px 16px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">🔢 Angka</button>
+        <button onclick="ppFilterHistory('kata')" id="ppFlt-kata" style="padding:7px 16px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">📝 Kata</button>
+        <button onclick="ppFilterHistory('bentuk')" id="ppFlt-bentuk" style="padding:7px 16px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">🔷 Bentuk</button>
+        <button onclick="ppFilterHistory('gambar')" id="ppFlt-gambar" style="padding:7px 16px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">🖼️ Gambar</button>
+        <button onclick="ppFilterHistory('jodoh')" id="ppFlt-jodoh" style="padding:7px 16px;border-radius:50px;border:2px solid #E2E8F0;background:#fff;color:#64748B;font-weight:700;font-size:12px;cursor:pointer;font-family:'Nunito',sans-serif;">🔗 Jodohkan</button>
+      </div>
+      <div id="ppHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="ppNoHistory" style="text-align:center;padding:48px;color:#94A3B8;background:#fff;border-radius:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:none;">
+        <div style="font-size:40px;margin-bottom:10px;">📭</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">Belum ada riwayat latihan</div>
+        <div style="font-size:13px;">Minta anak mulai menggambar yuk!</div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: ACHIEVEMENTS ════ -->
+    <div id="ppPage-achievements" style="padding:28px;display:none;">
+      <div style="margin-bottom:20px;">
+        <div style="font-family:'Fredoka One',sans-serif;font-size:20px;color:#1E293B;">🏆 Pencapaian</div>
+        <div style="font-size:13px;color:#94A3B8;font-weight:600;margin-top:2px;">Badge dan penghargaan yang diraih</div>
+      </div>
+      <div id="ppAchievements" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;"></div>
+    </div>
+
+  </div><!-- /main content -->
+</div>
+
+<!-- ══════════════════════════════════════════
+     RESULT OVERLAY
+══════════════════════════════════════════ -->
+<div id="resOv">
+  <canvas id="cConf"></canvas>
+  <div class="res-card">
+    <span class="re" id="reE">🎉</span>
+    <div class="rt" id="reT">Hebat!</div>
+    <div class="rs" id="reS">⭐⭐⭐</div>
+    <div class="rm" id="reM">Bagus sekali!</div>
+    <div class="res-btns">
+      <button class="rb rb-retry" onclick="closeRes()">🔄 Coba Lagi</button>
+      <button class="rb rb-next" onclick="nextItem()">▶ Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-bar" id="toastBar"></div>
+
+<!-- ══════════════════════════════════════════
+     STREAK DAILY PROGRESS BAR (Bottom Bar)
+══════════════════════════════════════════ -->
+<div id="streakDailyBar" style="display:none;">
+  <span class="sdb-label">🔥 Hari ini</span>
+  <div class="sdb-track">
+    <div class="sdb-fill" id="sdbFill" style="width:0%"></div>
+  </div>
+  <div class="sdb-stars" id="sdbStars"></div>
+  <div class="sdb-count"><span id="sdbCur">0</span>/10 ⭐</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     STREAK CELEBRATION MODAL
+══════════════════════════════════════════ -->
+<div id="streakModal">
+  <div class="streak-modal-card">
+    <div class="streak-modal-bg"></div>
+    <!-- Sparkles -->
+    <div class="streak-sparkle" style="top:10px;left:20px;animation-delay:0s;">✨</div>
+    <div class="streak-sparkle" style="top:10px;right:20px;animation-delay:.4s;">⭐</div>
+    <div class="streak-sparkle" style="bottom:80px;left:14px;animation-delay:.8s;">💫</div>
+    <div class="streak-sparkle" style="bottom:80px;right:14px;animation-delay:.2s;">✨</div>
+    <div class="streak-modal-content">
+      <span class="streak-fire-big" id="smFire">🔥</span>
+      <div class="streak-num-big" id="smNum">1</div>
+      <div class="streak-day-text" id="smDayText">Hari berturut-turut! 🎉</div>
+      <span class="streak-pet-showcase" id="smPet">🥚</span>
+      <div class="streak-pet-name" id="smPetName">Telur Misterius</div>
+      <div class="streak-pet-evolve-txt" id="smEvolve" style="display:none;"></div>
+      <div class="streak-modal-title" id="smTitle">STREAK BARU! 🎊</div>
+      <div class="streak-modal-msg" id="smMsg">Hebat! Kamu belajar setiap hari!</div>
+      <button class="streak-btn-ok" onclick="closeStreakModal()">🔥 Lanjut Belajar!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════════════ -->
+<div id="landing">
+  <nav class="topnav">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon"><img src="GrowBee.png" alt="GrowBee" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Beranda</a></li>
+      <li><a href="#fitur">Fitur</a></li>
+      <li><a href="#mode">Belajar</a></li>
+      <li><a href="#tim">Tim Kami</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-nav-login" onclick="_currentParent?openParentPinFromNav():showAuthGate()">👨‍👩‍👧 Portal Orang Tua</button>
+      <button class="btn-nav-daftar" onclick="startMode('huruf')">🎨 Anak – Mulai!</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-cloud c1">☁️</div><div class="hero-cloud c2">☁️</div>
+    <div class="hero-cloud c3">☁️</div><div class="hero-cloud c4">☁️</div>
+    <div class="hero-sun">☀️</div>
+    <div class="hero-row">
+      <div class="hero-left" style="animation:fadeInUp .7s ease both;">
+        <div class="hero-badge"><div class="dot"></div><span>Platform Belajar Menggambar #1 untuk TK</span></div>
+        <h1>Belajar<br><span class="hl">Menggambar</span><br>yang Seru!</h1>
+        <p class="hero-desc">Belajar menggambar huruf, angka, bentuk dan gambar dengan panduan grid interaktif! Khusus untuk anak TK. 🌈</p>
+        <div class="hero-cta">
+          <button class="btn-hero-p" onclick="startMode('huruf')">🎨 Anak – Mulai Menggambar!</button>
+          <button class="btn-hero-s" onclick="_currentParent?openParentPinFromNav():showAuthGate()">👨‍👩‍👧 Portal Orang Tua</button>
+        </div>
+        <div class="hero-stats">
+          <div class="h-stat"><div class="n">6</div><div class="l">Mode Belajar</div></div>
+          <div class="h-stat"><div class="n">50+</div><div class="l">Materi</div></div>
+          <div class="h-stat"><div class="n">📊</div><div class="l">Pantau Progres</div></div>
+        </div>
+      </div>
+      <div class="hero-right" style="animation:fadeInUp .9s ease both;">
+        <div class="hero-float-card hfc1"><div class="hfc-ico" style="background:#FEF3C7;">🏆</div><div><div style="font-weight:900;font-size:13px;">Bintang 3!</div><div style="font-size:11px;color:#64748B;font-weight:600;">Huruf A selesai</div></div></div>
+        <div class="hero-float-card hfc2"><div class="hfc-ico" style="background:#DCFCE7;">📊</div><div><div style="font-weight:900;font-size:13px;">Grid Panduan</div><div style="font-size:11px;color:#64748B;font-weight:600;">Seperti buku tulis</div></div></div>
+        <div class="hero-float-card hfc3"><div class="hfc-ico" style="background:#EDE9FE;">👻</div><div><div style="font-weight:900;font-size:13px;">Ghost Letter</div><div style="font-size:11px;color:#64748B;font-weight:600;">Tiru bayangan transparan</div></div></div>
+        <div class="hero-char-side1">🦋</div>
+        <div class="hero-char-main">🎨</div>
+        <div class="hero-char-side2">⭐</div>
+      </div>
+    </div>
+    <div class="hero-ground">
+      <svg class="grass-layer" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,60 Q180,20 360,55 Q540,90 720,45 Q900,0 1080,50 Q1260,100 1440,55 L1440,120 L0,120 Z" fill="#15803D"/>
+        <path d="M0,75 Q200,40 400,70 Q600,100 800,60 Q1000,20 1200,65 Q1350,90 1440,70 L1440,120 L0,120 Z" fill="#16A34A"/>
+        <path d="M0,90 Q120,65 240,85 Q480,115 720,80 Q960,45 1200,85 Q1320,100 1440,85 L1440,120 L0,120 Z" fill="#22C55E"/>
+        <path d="M0,105 Q360,88 720,100 Q1080,112 1440,100 L1440,120 L0,120 Z" fill="#4ADE80"/>
+        <rect x="200" y="60" width="14" height="40" rx="4" fill="#92400E"/>
+        <ellipse cx="207" cy="54" rx="28" ry="22" fill="#166534"/>
+        <rect x="1100" y="55" width="14" height="50" rx="4" fill="#92400E"/>
+        <ellipse cx="1107" cy="48" rx="26" ry="20" fill="#166534"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="wave-sep"><svg viewBox="0 0 1440 56" xmlns="http://www.w3.org/2000/svg"><path d="M0,28 C360,64 1080,-8 1440,28 L1440,56 L0,56 Z" fill="#fff"/></svg></div>
+
+  <section class="section" id="fitur">
+    <div class="sec-hdr">
+      <div class="sec-tag">✨ FITUR UNGGULAN</div>
+      <h2>Kenapa GrowBee Beda?</h2>
+      <p>Dirancang khusus untuk anak TK dengan metode belajar yang sudah terbukti efektif!</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="fc-ico" style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE);">🔤</div>
+        <div class="feat-card-body"><h3>Huruf A–Z</h3><p>Grid panduan + ghost huruf transparan persis seperti buku tulis TK. Anak tinggal ikuti bayangannya!</p></div>
+        
+      </div>
+      <div class="feat-card">
+        <div class="fc-ico" style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0);">🔢</div>
+        <div class="feat-card-body"><h3>Angka 0–9</h3><p>Bayangan angka di atas grid kotak yang jelas. Cocok untuk latihan menulis angka pertama si kecil!</p></div>
+        
+      </div>
+      <div class="feat-card">
+        <div class="fc-ico" style="background:linear-gradient(135deg,#FCE7F3,#FBCFE8);">📝</div>
+        <div class="feat-card-body"><h3>Kata Sederhana</h3><p>Belajar menulis kata dengan panduan suara pembimbing yang menyemangati anak setiap langkahnya!</p></div>
+        
+      </div>
+      <div class="feat-card">
+        <div class="fc-ico" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);">🔷</div>
+        <div class="feat-card-body"><h3>Bentuk Dasar</h3><p>Lingkaran, segitiga, persegi, bintang — fondasi menggambar yang penting untuk perkembangan motorik halus.</p></div>
+        
+      </div>
+      <div class="feat-card">
+        <div class="fc-ico" style="background:linear-gradient(135deg,#EDE9FE,#DDD6FE);">🖼️</div>
+        <div class="feat-card-body"><h3>Gambar Seru</h3><p>Matahari, rumah, pohon, ikan, kupu-kupu! Gambar yang dekat dengan kehidupan anak sehari-hari.</p></div>
+        
+      </div>
+      <div class="feat-card">
+        <div class="fc-ico" style="background:linear-gradient(135deg,#FFEDD5,#FED7AA);">🔗</div>
+        <div class="feat-card-body"><h3>Game Jodohkan</h3><p>Cocokkan huruf dengan kata yang tepat! Game interaktif yang melatih daya ingat dan konsentrasi anak.</p></div>
+        
+      </div>
+    </div>
+  </section>
+
+  <section class="section gray" id="mode">
+    <div class="sec-hdr">
+      <div class="sec-tag">🚀 MULAI BELAJAR</div>
+      <h2>Mau Belajar Apa Hari Ini?</h2>
+      <p>Pilih mode favoritmu dan langsung mulai petualangan belajar bersama!</p>
+    </div>
+    <div class="mode-grid">
+      <div class="mode-card" style="background:linear-gradient(135deg,#3B82F6,#1D4ED8);box-shadow:0 8px 30px rgba(59,130,246,.4);" onclick="startMode('huruf')">
+        <span class="mi">🔤</span><div class="mn">Huruf A–Z</div><div class="ms">8 huruf latihan</div>
+        <button class="mc-btn">▶ Mulai</button>
+      </div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#10B981,#047857);box-shadow:0 8px 30px rgba(16,185,129,.4);" onclick="startMode('angka')">
+        <span class="mi">🔢</span><div class="mn">Angka 0–9</div><div class="ms">10 angka latihan</div>
+        <button class="mc-btn">▶ Mulai</button>
+      </div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#EC4899,#BE185D);box-shadow:0 8px 30px rgba(236,72,153,.4);" onclick="startMode('kata')">
+        <span class="mi">📝</span><div class="mn">Kata</div><div class="ms">6 kata sederhana</div>
+        <button class="mc-btn">▶ Mulai</button>
+      </div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#F59E0B,#B45309);box-shadow:0 8px 30px rgba(245,158,11,.4);" onclick="startMode('bentuk')">
+        <span class="mi">🔷</span><div class="mn">Bentuk</div><div class="ms">6 bentuk dasar</div>
+        <button class="mc-btn">▶ Mulai</button>
+      </div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);box-shadow:0 8px 30px rgba(139,92,246,.4);" onclick="startMode('gambar')">
+        <span class="mi">🖼️</span><div class="mn">Gambar</div><div class="ms">6 gambar seru</div>
+        <button class="mc-btn">▶ Mulai</button>
+      </div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#F97316,#C2410C);box-shadow:0 8px 30px rgba(249,115,22,.4);" onclick="startMode('jodoh')">
+        <span class="mi">🔗</span><div class="mn">Jodohkan</div><div class="ms">Game interaktif</div>
+        <button class="mc-btn">▶ Mulai</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="team-section" id="tim">
+    <div class="sec-hdr" style="position:relative;z-index:1;">
+      <div class="sec-tag">👥 TIM KAMI</div>
+      <h2>Orang-orang di Balik GrowBee</h2>
+      <p>Dibuat oleh siswa SKOMDA yang peduli pendidikan anak</p>
+    </div>
+    <div class="team-grid" style="position:relative;z-index:1;">
+
+      <div class="team-card">
+        <div class="team-avatar-img"><img src="zaina.jpg" alt="Zaina"></div>
+        <div class="team-name">Zaina Fildza Ghaisani</div>
+        <div class="team-role" style="background:rgba(59,130,246,.2);color:#60A5FA;">Frontend Developer</div>
+        <div class="team-desc">Frontend Developer membuat tampilan website ditampilkan di browser dan digunakan langsung oleh user.</div>
+        <div class="team-btns">
+          <a href="https://github.com/zainafldzG" target="_blank" class="team-btn team-btn-gh">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/zaina-fildza-ghaisani-/" target="_blank" class="team-btn team-btn-li">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.1 1 2.5 1 4.98 2.12 4.98 3.5zM0 24V7h5v17H0zM7 7h5v2.5h.1c.7-1.2 2.4-2.5 4.9-2.5 5.2 0 6.2 3.4 6.2 7.8V24h-5v-8.5c0-2-.1-4.6-2.8-4.6-2.8 0-3.2 2.2-3.2 4.5V24H7V7z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="team-avatar-img"><img src="syifa.jpg" alt="Syifa"></div>
+        <div class="team-name">Syifa Reina Nurcandrani</div>
+        <div class="team-role" style="background:rgba(236,72,153,.2);color:#F472B6;">Backend Developer</div>
+        <div class="team-desc">Backend Developer mengelola sistem website di server, seperti database, login, dan pengolahan data.</div>
+        <div class="team-btns">
+          <a href="https://github.com/reina24-dtp" target="_blank" class="team-btn team-btn-gh">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/syifa-reina-084ba2365" target="_blank" class="team-btn team-btn-li">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.1 1 2.5 1 4.98 2.12 4.98 3.5zM0 24V7h5v17H0zM7 7h5v2.5h.1c.7-1.2 2.4-2.5 4.9-2.5 5.2 0 6.2 3.4 6.2 7.8V24h-5v-8.5c0-2-.1-4.6-2.8-4.6-2.8 0-3.2 2.2-3.2 4.5V24H7V7z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="team-avatar-img"><img src="evelyn.jpg" alt="Evelyn"></div>
+        <div class="team-name">Evelyn Nafil Rasendriya</div>
+        <div class="team-role" style="background:rgba(16,185,129,.2);color:#34D399;">UX Designer</div>
+        <div class="team-desc">UX Designer mengatur alur dan kenyamanan penggunaan website, seperti navigasi dan kemudahan mencari informasi.</div>
+        <div class="team-btns">
+          <a href="https://github.com/evelynnafil11-hub" target="_blank" class="team-btn team-btn-gh">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/evelyn-nafil-rasendriya-05486a355/" target="_blank" class="team-btn team-btn-li">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.1 1 2.5 1 4.98 2.12 4.98 3.5zM0 24V7h5v17H0zM7 7h5v2.5h.1c.7-1.2 2.4-2.5 4.9-2.5 5.2 0 6.2 3.4 6.2 7.8V24h-5v-8.5c0-2-.1-4.6-2.8-4.6-2.8 0-3.2 2.2-3.2 4.5V24H7V7z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <div class="team-avatar-img"><img src="kirani.jpg" alt="Kirani"></div>
+        <div class="team-name">Kirani Alika Putri</div>
+        <div class="team-role" style="background:rgba(245,158,11,.2);color:#FCD34D;">UI Designer</div>
+        <div class="team-desc">UI Designer merancang tampilan website, seperti warna, layout halaman, tombol, dan font agar terlihat menarik dan konsisten.</div>
+        <div class="team-btns">
+          <a href="https://github.com/kiranialika" target="_blank" class="team-btn team-btn-gh">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/kirani-alika-87aa05376/" target="_blank" class="team-btn team-btn-li">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.1 1 2.5 1 4.98 2.12 4.98 3.5zM0 24V7h5v17H0zM7 7h5v2.5h.1c.7-1.2 2.4-2.5 4.9-2.5 5.2 0 6.2 3.4 6.2 7.8V24h-5v-8.5c0-2-.1-4.6-2.8-4.6-2.8 0-3.2 2.2-3.2 4.5V24H7V7z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="cta-sec">
+    <h2>Yuk Mulai Menggambar Sekarang! 🎨</h2>
+    <p>Gratis, menyenangkan, dan penuh pujian untuk si kecil!</p>
+    <button class="btn-cta-white" onclick="openChildLogin()">🚀 Mulai Belajar — Gratis!</button>
+  </section>
+
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <div style="font-family:'Fredoka One',sans-serif;font-size:24px;color:#60A5FA;display:flex;align-items:center;gap:8px;"></div>
+        <p>Platform belajar menggambar interaktif untuk anak TK. Seru, aman, dan gratis!</p>
+      </div>
+      <div class="ft-col"><h4>Belajar</h4><span class="ft-link">Huruf</span><span class="ft-link">Angka</span><span class="ft-link">Kata</span><span class="ft-link">Bentuk</span></div>
+      <div class="ft-col"><h4>Fitur</h4><span class="ft-link">Panduan Grid</span><span class="ft-link">Ghost Letter</span><span class="ft-link">Koreksi Ketat</span><span class="ft-link">Game Jodoh</span></div>
+      <div class="ft-col"><h4>Info</h4><span class="ft-link">Tentang Kami</span><span class="ft-link">Hubungi</span></div>
+    </div>
+    <div class="ft-bot">© 2026 GrowBee – Belajar Menggambar TK 🇮🇩</div>
+  </footer>
+</div><!-- /landing -->
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════════ -->
+<div id="dashboard">
+  <button class="sb-toggle" onclick="toggleSb()">☰</button>
+  <div class="sb-overlay-m" id="sbOvM" onclick="toggleSb()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head"><div class="sb-li"><img src="GrowBee.png" alt="GrowBee" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"></div></div>
+    <div class="sb-user">
+      <div class="sb-avatar" id="sbAvatar">😊</div>
+      <div><div class="sb-uname" id="sbUname">Anak Hebat!</div><div class="sb-urole">TK · ⭐ Level 1</div></div>
+    </div>
+
+    <!-- ── STREAK CARD SIDEBAR ── -->
+    <div id="sbStreakCard" onclick="openStreakModal()" style="
+      margin:12px 10px 4px;
+      background:linear-gradient(135deg,#2D1B00,#3D2200);
+      border:1.5px solid rgba(255,120,0,.35);
+      border-radius:18px;padding:14px 14px 12px;
+      cursor:pointer;transition:all .25s;
+      box-shadow:0 4px 18px rgba(255,80,0,.2);
+    " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+      <!-- Baris atas: api + angka + pet -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="sbsFireIco" style="font-size:28px;line-height:1;animation:streakFire 1.5s ease-in-out infinite;">🔥</span>
+          <div>
+            <div id="sbsCount" style="font-family:'Fredoka One',sans-serif;font-size:32px;color:#FF6B00;line-height:1;">0</div>
+            <div style="font-size:9px;font-weight:900;color:#FF9933;letter-spacing:1px;margin-top:1px;">STREAK HARI INI</div>
+          </div>
+        </div>
+        <span id="sbsPet" style="font-size:34px;line-height:1;animation:petBounce 2.5s ease-in-out infinite;">🥚</span>
+      </div>
+      <!-- Progress bar bintang -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:10px;font-weight:800;color:#FF9933;white-space:nowrap;"><span id="sbsCur">0</span> / 10 ⭐</span>
+        <div style="flex:1;background:rgba(255,255,255,.1);border-radius:50px;height:7px;overflow:hidden;">
+          <div id="sbsBar" style="height:100%;width:0%;background:linear-gradient(90deg,#FF6B00,#FF3500);border-radius:50px;transition:width .5s cubic-bezier(.34,1.56,.64,1);"></div>
+        </div>
+        <span style="font-size:10px;font-weight:800;color:#FF9933;"><span id="sbsPct">0</span>%</span>
+      </div>
+      <!-- Bintang kecil -->
+      <div id="sbsStars" style="display:flex;gap:3px;justify-content:center;"></div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="snav-title">Mode Belajar</div>
+      <a href="#" id="sbl-huruf"  onclick="switchMode('huruf'); closeSb();" class="active"><span class="sn-ico">🔤</span> Huruf</a>
+      <a href="#" id="sbl-angka"  onclick="switchMode('angka'); closeSb();"><span class="sn-ico">🔢</span> Angka</a>
+      <a href="#" id="sbl-kata"   onclick="switchMode('kata');  closeSb();"><span class="sn-ico">📝</span> Kata</a>
+      <a href="#" id="sbl-bentuk" onclick="switchMode('bentuk');closeSb();"><span class="sn-ico">🔷</span> Bentuk</a>
+      <a href="#" id="sbl-gambar" onclick="switchMode('gambar');closeSb();"><span class="sn-ico">🖼️</span> Gambar</a>
+      <a href="#" id="sbl-jodoh"  onclick="switchMode('jodoh'); closeSb();"><span class="sn-ico">🔗</span> Jodohkan <span class="sn-badge">Game</span></a>
+    </nav>
+    <div class="sb-foot">
+      <button class="btn-sb-back" onclick="backToLanding()">← Kembali ke Beranda</button>
+    </div>
+  </aside>
+  <div class="dash-main">
+    <div class="dash-topbar">
+      <div class="dt-title" id="dtTitle">🔤 Belajar Huruf</div>
+      <div class="dt-right">
+        <!-- STREAK WIDGET -->
+        <div id="streakWidget" onclick="openStreakModal()" title="Streak Harian">
+          <span class="streak-fire" id="swFire">🔥</span>
+          <div>
+            <div class="streak-count" id="swCount">0</div>
+            <div class="streak-label">STREAK</div>
+          </div>
+          <span class="streak-pet-small" id="swPet">🥚</span>
+        </div>
+        <button class="snd-btn" id="sndBtn" onclick="toggleSound()">🔊</button>
+        <div class="dt-user" id="dtUser">😊</div>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="mode-side" id="modeSide"></div>
+      <div class="draw-center" id="drawCenter">
+        <div class="item-tabs" id="itemTabs"></div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="cBg"></canvas>
+          <canvas id="cGuide"></canvas>
+          <canvas id="cDraw"></canvas>
+        </div>
+        <div class="toolbar">
+          <div class="c-pal" id="cPal"></div>
+          <input type="range" class="sz-sl" id="szSl" min="4" max="40" value="14">
+          <button class="t-btn on" id="penBtn" onclick="setTool('pen')">✏️ Pena</button>
+          <button class="t-btn" id="erBtn" onclick="setTool('eraser')">⌫ Hapus</button>
+        </div>
+        <div class="act-row">
+          <button class="btn-hint" id="hintBtn" onclick="toggleHint()">👁️ Tampilkan Bayangan</button>
+          <button class="btn-check" onclick="checkDraw()">🤖 Cek AI!</button>
+          <button class="btn-clr" onclick="clearDraw()">🗑️ Ulang</button>
+        </div>
+      </div>
+      <div class="match-wrap" id="matchWrap">
+        <div style="font-family:'Fredoka One',sans-serif;font-size:22px;color:var(--text);">🔗 Jodohkan Huruf &amp; Kata!</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:600;">Klik huruf di kiri, lalu klik kata yang cocok di kanan</div>
+        <div class="m-grid" id="mGrid"></div>
+        <button onclick="renderMatch()" style="padding:11px 28px;border-radius:50px;border:none;background:linear-gradient(135deg,#60A5FA,#2563EB);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 14px rgba(37,99,235,.35);flex-shrink:0;">🔄 Main Lagi</button>
+      </div>
+      <div class="info-panel">
+        <div class="ip-char"><span class="big" id="ipBig">A</span><div class="nm" id="ipNm">Huruf A</div></div>
+        <div class="ip-score"><div class="sl">⭐ BINTANGKU</div><div class="sv" id="ipSc">0</div><div class="stars-row" id="ipSt">☆☆☆☆☆</div></div>
+        <div class="ip-tips"><div class="tt">💡 Cara Menggambar</div><div class="tb" id="ipTb">Pilih materi dan tekan Bantuan!</div></div>
+        <!-- STREAK PANEL -->
+        <div id="ipStreak">
+          <span class="ips-fire">🔥</span>
+          <div class="ips-count" id="ipsCount">0</div>
+          <div class="ips-label">STREAK HARI</div>
+          <span class="ips-pet" id="ipsPet">🥚</span>
+          <div class="ips-pet-name" id="ipsPetName">Telur Misterius</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script src="script.js"></script>
+</body>
+</html>
